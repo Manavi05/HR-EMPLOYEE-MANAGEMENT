@@ -1,90 +1,103 @@
-using UserService as service from '../../srv/service';
+using UserService from '../../srv/service';
 
-// ── OVP-specific annotations only (no duplicates from anaytics-demo) ──────────
+// ─── USER ANALYTICS - KPI + CHART CARDS ─────────────────────────────────────
 
-annotate service.UserAnalytics with @(
+annotate UserService.UserAnalytics with @(
 
-    // ── LINE ITEM for Table Card ──────────────────────────────────────────────
-    UI.LineItem #ovpTable: [
-        { $Type: 'UI.DataFieldType', Value: gender,     Label: 'Gender'     },
-        { $Type: 'UI.DataFieldType', Value: department,  Label: 'Department' },
-        { $Type: 'UI.DataFieldType', Value: role,        Label: 'Role'       },
-        { $Type: 'UI.DataFieldType', Value: is_active,   Label: 'Active'     },
-        { $Type: 'UI.DataFieldType', Value: hire_date,   Label: 'Hire Date'  },
-        { $Type: 'UI.DataFieldType', Value: userCount,   Label: 'Count'      }
-    ],
-
-    // ── CHARTS ────────────────────────────────────────────────────────────────
-    UI.Chart #ovpByDepartment: {
-        $Type          : 'UI.ChartDefinitionType',
-        Title          : 'Users by Department',
-        ChartType      : #Bar,
-        Dimensions     : [department],
-        DynamicMeasures: ['@Analytics.AggregatedProperty#totalUsers']
+    UI.Chart #userTrendChart: {
+        $Type           : 'UI.ChartDefinitionType',
+        ChartType       : #Bar,
+        Title           : 'Users by Department',
+        Dimensions      : [department],
+        DynamicMeasures : ['@Analytics.AggregatedProperty#totalUsers']
     },
 
-    UI.Chart #ovpByGender: {
-        $Type          : 'UI.ChartDefinitionType',
-        Title          : 'Gender Distribution',
-        ChartType      : #Donut,
-        Dimensions     : [gender],
-        DynamicMeasures: ['@Analytics.AggregatedProperty#totalUsers']
+    UI.Chart #userByStatusChart: {
+        $Type           : 'UI.ChartDefinitionType',
+        ChartType       : #Donut,
+        Title           : 'Active vs Inactive Users',
+        Dimensions      : [is_active],
+        DynamicMeasures : ['@Analytics.AggregatedProperty#totalUsers']
     },
 
-    UI.Chart #ovpByRole: {
-        $Type          : 'UI.ChartDefinitionType',
-        Title          : 'Users by Role',
-        ChartType      : #Donut,
-        Dimensions     : [role],
-        DynamicMeasures: ['@Analytics.AggregatedProperty#totalUsers']
-    },
-
-    // ── PRESENTATION VARIANTS ─────────────────────────────────────────────────
-    UI.PresentationVariant #ovpByDepartment: {
-        $Type          : 'UI.PresentationVariantType',
+    UI.PresentationVariant #userByDept: {
         SortOrder      : [{ Property: userCount, Descending: true }],
-        Visualizations : ['@UI.Chart#ovpByDepartment']
+        Visualizations : ['@UI.Chart#userTrendChart']
     },
 
-    UI.PresentationVariant #ovpByGender: {
-        $Type          : 'UI.PresentationVariantType',
+    UI.PresentationVariant #userByStatus: {
         SortOrder      : [{ Property: userCount, Descending: true }],
-        Visualizations : ['@UI.Chart#ovpByGender']
-    },
-
-    UI.PresentationVariant #ovpByRole: {
-        $Type          : 'UI.PresentationVariantType',
-        SortOrder      : [{ Property: userCount, Descending: true }],
-        Visualizations : ['@UI.Chart#ovpByRole']
-    },
-
-    UI.PresentationVariant #ovpTable: {
-        $Type          : 'UI.PresentationVariantType',
-        SortOrder      : [{ Property: userCount, Descending: true }],
-        MaxItems       : 5,
-        Visualizations : ['@UI.LineItem#ovpTable']
-    },
-
-    // ── SELECTION VARIANTS ────────────────────────────────────────────────────
-    UI.SelectionVariant #activeOnly: {
-        $Type        : 'UI.SelectionVariantType',
-        SelectOptions: [{
-            $Type       : 'UI.SelectOptionType',
-            PropertyName: is_active,
-            Ranges      : [{
-                $Type : 'UI.SelectionRangeType',
-                Sign  : #I,
-                Option: #EQ,
-                Low   : true
-            }]
-        }]
+        Visualizations : ['@UI.Chart#userByStatusChart']
     },
 
     UI.SelectionVariant #allUsers: {
-        $Type        : 'UI.SelectionVariantType',
-        SelectOptions: []
-    }
+        Title         : 'All Users',
+        SelectOptions : []
+    },
 
-    // ── NO @title, NO @UI.DataPoint#totalUsersDP here ─────────────────────────
-    // Those are already defined in app/anaytics-demo/annotations.cds
+    UI.KPIDetail #kpiTotalUsers: {
+        $Type      : 'UI.KPIType',
+        DataPoint  : {
+            Value : userCount,
+            Title : 'Total Users',
+            CriticalityCalculation: {
+                ImprovementDirection   : #Maximize,
+                ToleranceRangeLowValue : 10,
+                DeviationRangeLowValue : 5
+            }
+        },
+        Detail: {
+            DefaultPresentationVariant: ![@UI.PresentationVariant#userByDept]
+        },
+        SelectionVariant: ![@UI.SelectionVariant#allUsers]
+    }
+);
+
+// ─── GENDER ANALYTICS - CHART CARDS ─────────────────────────────────────────
+
+annotate UserService.GenderAnalytics with @(
+
+    UI.Chart #genderPieChart: {
+        $Type           : 'UI.ChartDefinitionType',
+        ChartType       : #Donut,
+        Title           : 'Gender Distribution',
+        Dimensions      : [gender],
+        DynamicMeasures : ['@Analytics.AggregatedProperty#totalByGender']
+    },
+
+    UI.Chart #genderByDeptChart: {
+        $Type           : 'UI.ChartDefinitionType',
+        ChartType       : #Bar,
+        Title           : 'Gender by Department',
+        Dimensions      : [gender, department],
+        DynamicMeasures : ['@Analytics.AggregatedProperty#totalByGender']
+    },
+
+    UI.PresentationVariant #genderPV: {
+        SortOrder      : [{ Property: genderCount, Descending: true }],
+        Visualizations : ['@UI.Chart#genderPieChart']
+    },
+
+    UI.PresentationVariant #genderByDeptPV: {
+        SortOrder      : [{ Property: genderCount, Descending: true }],
+        Visualizations : ['@UI.Chart#genderByDeptChart']
+    },
+
+    UI.SelectionVariant #allGender: {
+        Title         : 'All',
+        SelectOptions : []
+    }
+);
+
+// ─── USERS - LIST CARD ONLY (no HeaderInfo, no Facets, no LineItem) ──────────
+
+annotate UserService.Users with @(
+
+    UI.LineItem #ovpUserList: [
+        { $Type: 'UI.DataField', Value: fullName,           Label: 'Full Name' },
+        { $Type: 'UI.DataField', Value: role_id.name,       Label: 'Role' },
+        { $Type: 'UI.DataField', Value: department_id.name, Label: 'Department' },
+        { $Type: 'UI.DataField', Value: is_active,          Label: 'Active' },
+        { $Type: 'UI.DataField', Value: hire_date,          Label: 'Hire Date' }
+    ]
 );

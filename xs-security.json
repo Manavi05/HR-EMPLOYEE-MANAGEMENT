@@ -4,7 +4,8 @@
     "oauth2-configuration": {
         "redirect-uris": [
             "https://port5000-workspaces-ws-srydp.ap21.trial.applicationstudio.cloud.sap/login/callback",
-            "https://*.ap21.trial.applicationstudio.cloud.sap/**"
+            "https://*.ap21.trial.applicationstudio.cloud.sap/**",
+            "http://localhost:5000/login/callback"
         ]
     }
 }

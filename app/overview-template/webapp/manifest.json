@@ -13,15 +13,22 @@
     "sourceTemplate": {
       "id": "@sap/generator-fiori:ovp",
       "version": "1.23.0",
-      "toolsId": "78df7d60-ad98-42ca-8926-acfea9fd449d"
+      "toolsId": "871c438b-6cc8-4d9a-990f-4d7d7db9b485"
     },
     "dataSources": {
       "mainService": {
         "uri": "/odata/v4/user/",
         "type": "OData",
         "settings": {
-          "annotations": [],
-          "odataVersion": "4.01"
+          "annotations": ["annotations"],
+          "odataVersion": "4.0"
+        }
+      },
+      "annotations": {
+        "uri": "annotations/annotations.xml",
+        "type": "ODataAnnotation",
+        "settings": {
+          "localUri": "annotations/annotations.xml"
         }
       }
     }
@@ -43,16 +50,14 @@
     }
   },
   "sap.ui5": {
-    "flexEnabled": true,
+    "flexEnabled": false,
     "dependencies": {
       "minUI5Version": "1.147.2",
       "libs": {
         "sap.m": {},
         "sap.ui.core": {},
         "sap.ovp": {},
-        "sap.ui.rta": {},
-        "sap.ui.layout": {},
-        "sap.viz": {}
+        "sap.ui.layout": {}
       }
     },
     "contentDensities": {
@@ -66,7 +71,7 @@
           "bundleName": "com.hr.overviewtemplate.i18n.i18n"
         }
       },
-      "": {
+      "mainModel": {
         "dataSource": "mainService",
         "preload": true,
         "settings": {
@@ -90,85 +95,88 @@
     }
   },
   "sap.ovp": {
-    "globalFilterModel": "",
-    "globalFilterEntityType": "UserAnalytics",
+    "globalFilterModel": "mainModel",
+    "globalFilterEntitySet": "UserAnalytics",
+    "containerLayout": "resizable",
+    "enableLiveFilter": true,
+    "considerAnalyticalParameters": false,
+    "globalFilterControlType": "filterBar",
     "cards": {
-
-      "card00_kpi": {
-        "model": "",
-        "template": "sap.ovp.cards.v4.analyticalChart",
+      "card00_kpi_total": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.analytical",
         "settings": {
           "title": "Total Users",
-          "subTitle": "All Departments",
+          "subTitle": "All registered users",
           "entitySet": "UserAnalytics",
-          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#ovpByDepartment",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#ovpByDepartment",
-          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#totalUsersDP",
-          "selectionAnnotationPath": "com.sap.vocabularies.UI.v1.SelectionVariant#allUsers"
+          "type": "KPI",
+          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.KPIDetail#kpiTotalUsers",
+          "selectionAnnotationPath": "com.sap.vocabularies.UI.v1.SelectionVariant#allUsers",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#userByDept",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#userTrendChart"
         }
       },
-
-      "card01_byDepartment": {
-        "model": "",
-        "template": "sap.ovp.cards.v4.analyticalChart",
+      "card01_users_by_dept": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.analytical",
         "settings": {
           "title": "Users by Department",
-          "subTitle": "Headcount per Department",
+          "subTitle": "Headcount per department",
           "entitySet": "UserAnalytics",
-          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#ovpByDepartment",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#ovpByDepartment",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#userTrendChart",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#userByDept",
           "selectionAnnotationPath": "com.sap.vocabularies.UI.v1.SelectionVariant#allUsers"
         }
       },
-
-      "card02_byGender": {
-        "model": "",
-        "template": "sap.ovp.cards.v4.analyticalChart",
+      "card02_active_status": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.analytical",
+        "settings": {
+          "title": "Active vs Inactive",
+          "subTitle": "User status breakdown",
+          "entitySet": "UserAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#userByStatusChart",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#userByStatus",
+          "selectionAnnotationPath": "com.sap.vocabularies.UI.v1.SelectionVariant#allUsers"
+        }
+      },
+      "card03_gender_dist": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.analytical",
         "settings": {
           "title": "Gender Distribution",
-          "subTitle": "Male vs Female",
-          "entitySet": "UserAnalytics",
-          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#ovpByGender",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#ovpByGender",
-          "selectionAnnotationPath": "com.sap.vocabularies.UI.v1.SelectionVariant#allUsers"
+          "subTitle": "Users split by gender",
+          "entitySet": "GenderAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#genderPieChart",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#genderPV",
+          "selectionAnnotationPath": "com.sap.vocabularies.UI.v1.SelectionVariant#allGender"
         }
       },
-
-      "card03_byRole": {
-        "model": "",
-        "template": "sap.ovp.cards.v4.analyticalChart",
+      "card04_gender_by_dept": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.analytical",
         "settings": {
-          "title": "Users by Role",
-          "subTitle": "Role Distribution",
-          "entitySet": "UserAnalytics",
-          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#ovpByRole",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#ovpByRole",
-          "selectionAnnotationPath": "com.sap.vocabularies.UI.v1.SelectionVariant#allUsers"
+          "title": "Gender by Department",
+          "subTitle": "Gender breakdown across departments",
+          "entitySet": "GenderAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#genderByDeptChart",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#genderByDeptPV",
+          "selectionAnnotationPath": "com.sap.vocabularies.UI.v1.SelectionVariant#allGender"
         }
       },
-
-      "card04_activeUsers": {
-        "model": "",
-        "template": "sap.ovp.cards.v4.analyticalChart",
+      "card05_users_list": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.list",
         "settings": {
-          "title": "Active Users",
-          "subTitle": "Currently Active",
-          "entitySet": "UserAnalytics",
-          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#ovpByDepartment",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#ovpByDepartment",
-          "selectionAnnotationPath": "com.sap.vocabularies.UI.v1.SelectionVariant#activeOnly"
-        }
-      },
-
-      "card05_table": {
-        "model": "",
-        "template": "sap.ovp.cards.v4.table",
-        "settings": {
-          "title": "User List",
-          "subTitle": "Recent Users",
-          "entitySet": "UserAnalytics",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#ovpTable",
-          "selectionAnnotationPath": "com.sap.vocabularies.UI.v1.SelectionVariant#allUsers"
+          "title": "Recent Users",
+          "subTitle": "Latest registered users",
+          "entitySet": "Users",
+          "sortBy": "hire_date",
+          "sortOrder": "Descending",
+          "listType": "extended",
+          "listFlavor": "bar",
+          "maxItems": 5,
+          "annotationPath": "com.sap.vocabularies.UI.v1.LineItem#ovpUserList"
         }
       }
     }
@@ -176,5 +184,10 @@
   "sap.fiori": {
     "registrationIds": [],
     "archeType": "analytical"
+  },
+  "sap.fe": {
+    "app": {
+      "enableLazyLoading": true
+    }
   }
 }

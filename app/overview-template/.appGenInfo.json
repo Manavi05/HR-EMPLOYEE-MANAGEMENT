@@ -1,7 +1,7 @@
 {
   "generationParameters": {
-    "generationDate": "Sat May 02 2026 23:02:53 GMT+0000 (Coordinated Universal Time)",
-    "generatorPlatform": "SAP Business Application Studio",
+    "generationDate": "Mon May 04 2026 11:59:50 GMT+0530 (India Standard Time)",
+    "generatorPlatform": "Visual Studio Code",
     "serviceType": "Local CAP",
     "metadataFilename": "",
     "serviceUrl": "http://localhost:4004/odata/v4/user/",

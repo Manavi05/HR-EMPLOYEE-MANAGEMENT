@@ -1,10 +1,10 @@
 ## Application Details
 |               |
 | ------------- |
-|**Generation Date and Time**<br>Sat May 02 2026 23:02:53 GMT+0000 (Coordinated Universal Time)|
+|**Generation Date and Time**<br>Mon May 04 2026 11:59:50 GMT+0530 (India Standard Time)|
 |**App Generator**<br>SAP Fiori Application Generator|
 |**App Generator Version**<br>1.23.0|
-|**Generation Platform**<br>SAP Business Application Studio|
+|**Generation Platform**<br>Visual Studio Code|
 |**Template Used**<br>Overview Page V4|
 |**Service Type**<br>Local CAP|
 |**Service URL**<br>http://localhost:4004/odata/v4/user/|
