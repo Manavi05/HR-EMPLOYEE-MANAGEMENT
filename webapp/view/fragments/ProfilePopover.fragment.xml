@@ -1,0 +1,15 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <Popover title="Detailed Info" placement="Bottom" contentWidth="300px">
+        <content>
+            <VBox class="sapUiContentPadding" alignItems="Center">
+                <Avatar src="{/Personal/Photo}" displaySize="L" class="sapUiSmallMarginBottom" />
+                <Title text="{/Personal/FullName}" level="H4" />
+                <Text text="Role: Employee" />
+                <Text text="Dept: {/Personal/Department}" />
+                <Text text="Joined: {/Personal/JoinDate}" class="sapUiSmallMarginTop" />
+            </VBox>
+        </content>
+    </Popover>
+</core:FragmentDefinition>

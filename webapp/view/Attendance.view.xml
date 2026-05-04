@@ -18,71 +18,64 @@
                 <!-- KPI Tiles -->
                 <HBox justifyContent="SpaceBetween" class="sapUiMediumMarginBottom">
                     <VBox class="kpiCard" width="23%">
-                        <Title text="{/Stats/Total}" titleStyle="H4" />
-                        <Text text="Total Employees" />
+                        <Title text="{viewMode>/Total}" titleStyle="H4" />
+                        <Text text="Total Records" />
                     </VBox>
                     <VBox class="kpiCard" width="23%">
                         <HBox justifyContent="SpaceBetween">
-                            <Title text="{/Stats/OnTime}" titleStyle="H4" />
+                            <Title text="{viewMode>/OnTime}" titleStyle="H4" />
                             <core:Icon src="sap-icon://accept" color="Positive" />
                         </HBox>
-                        <Text text="On Time Today" />
+                        <Text text="On Time" />
                     </VBox>
                     <VBox class="kpiCard" width="23%">
                         <HBox justifyContent="SpaceBetween">
-                            <Title text="{/Stats/Late}" titleStyle="H4" />
+                            <Title text="{viewMode>/Late}" titleStyle="H4" />
                             <core:Icon src="sap-icon://alert" color="Critical" />
                         </HBox>
                         <Text text="Late Arrivals" />
                     </VBox>
                     <VBox class="kpiCard" width="23%">
                         <HBox justifyContent="SpaceBetween">
-                            <Title text="{/Stats/Absent}" titleStyle="H4" />
+                            <Title text="{viewMode>/Absent}" titleStyle="H4" />
                             <core:Icon src="sap-icon://decline" color="Negative" />
                         </HBox>
                         <Text text="Absent" />
                     </VBox>
                 </HBox>
 
-                <!-- Search Bar Only -->
+                <!-- Search Bar -->
                 <VBox class="whiteSectionCard sapUiContentPadding sapUiSmallMarginBottom">
-                    <SearchField placeholder="Search employees..." width="400px" liveChange="onSearch" />
+                    <SearchField placeholder="Search by Employee ID..." width="400px" search="onSearch" />
                 </VBox>
 
                 <!-- Attendance Table -->
                 <VBox class="whiteSectionCard">
-                    <Table id="attendanceTable" items="{/Attendance}">
+                    <Table id="attendanceTable" items="{HRModel>/Attendance}">
                         <headerToolbar>
                             <OverflowToolbar>
-                                <Title text="Today's Attendance" level="H2" />
+                                <Title text="Live Attendance Records" level="H2" />
                                 <ToolbarSpacer />
-                                <Text text="Monday, April 27, 2026" />
+                                <Button icon="sap-icon://refresh" press="onRefresh" />
                             </OverflowToolbar>
                         </headerToolbar>
                         <columns>
                             <Column><Text text="ID" /></Column>
-                            <Column><Text text="Employee" /></Column>
-                            <Column><Text text="Department" /></Column>
+                            <Column><Text text="Date" /></Column>
                             <Column><Text text="Check In" /></Column>
                             <Column><Text text="Check Out" /></Column>
-                            <Column><Text text="Work Hours" /></Column>
                             <Column><Text text="Status" /></Column>
                         </columns>
                         <items>
                             <ColumnListItem vAlign="Middle">
                                 <cells>
-                                    <Text text="{ID}" />
-                                    <HBox alignItems="Center">
-                                        <Avatar displaySize="XS" class="sapUiTinyMarginEnd" />
-                                        <Text text="{Name}" />
-                                    </HBox>
-                                    <Text text="{Dept}" />
-                                    <Text text="{CheckIn}" />
-                                    <Text text="{CheckOut}" />
-                                    <Text text="{WorkHours}" />
+                                    <Text text="{HRModel>EmployeeId}" />
+                                    <Text text="{path: 'HRModel>AttendanceDate', type: 'sap.ui.model.type.Date', formatOptions: { style: 'medium' }}" />
+                                    <Text text="{path: 'HRModel>CheckInTime', formatter: '.formatTime'}" />
+                                    <Text text="{path: 'HRModel>CheckOutTime', formatter: '.formatTime'}" />
                                     <ObjectStatus 
-                                        text="{Status}" 
-                                        state="{= ${Status} === 'On Time' ? 'Success' : (${Status} === 'Late' ? 'Warning' : 'Error') }"
+                                        text="{HRModel>Status}" 
+                                        state="{path: 'HRModel>Status', formatter: '.formatStatusState'}"
                                         inverted="true" />
                                 </cells>
                             </ColumnListItem>

@@ -8,53 +8,96 @@ sap.ui.define([
     "use strict";
 
     return Controller.extend("com.hr.portal.controller.Attendance", {
+        
         onInit: function () {
-            // Dummy Data: 6 Records
-            var aAttendanceData = [
-                { ID: "SAP-810", Name: "Tony Stark", Dept: "Engineering", CheckIn: "09:00:00", CheckOut: "18:00:00", WorkHours: "9.0", Status: "On Time" },
-                { ID: "SAP-811", Name: "Steve Rogers", Dept: "Security", CheckIn: "08:45:00", CheckOut: "17:45:00", WorkHours: "9.0", Status: "On Time" },
-                { ID: "SAP-812", Name: "Natasha Romanoff", Dept: "Legal", CheckIn: "10:30:00", CheckOut: "19:30:00", WorkHours: "9.0", Status: "Late" },
-                { ID: "SAP-813", Name: "Bruce Banner", Dept: "Research", CheckIn: "11:15:00", CheckOut: "20:15:00", WorkHours: "9.0", Status: "Late" },
-                { ID: "SAP-814", Name: "Wanda Maximoff", Dept: "HR", CheckIn: "-", CheckOut: "-", WorkHours: "0.0", Status: "Absent" },
-                { ID: "SAP-815", Name: "Thor Odinson", Dept: "Operations", CheckIn: "09:10:00", CheckOut: "18:10:00", WorkHours: "9.0", Status: "On Time" }
-            ];
-
-            var oModel = new JSONModel({
-                Attendance: aAttendanceData,
-                Stats: this._calculateStats(aAttendanceData)
+            var oViewModel = new JSONModel({
+                Total: 0,
+                OnTime: 0,
+                Late: 0,
+                Absent: 0
             });
-            this.getView().setModel(oModel);
+            this.getView().setModel(oViewModel, "viewMode");
+
+            var oModel = this.getOwnerComponent().getModel("HRModel");
+            // Ensure statistics update when data is loaded
+            oModel.attachRequestCompleted(function() {
+                this._updateStatistics();
+            }.bind(this));
         },
 
-        _calculateStats: function (aData) {
-            return {
-                Total: aData.length,
-                OnTime: aData.filter(i => i.Status === "On Time").length,
-                Late: aData.filter(i => i.Status === "Late").length,
-                Absent: aData.filter(i => i.Status === "Absent").length
-            };
+        formatTime: function(oTime) {
+            if (!oTime) return "";
+            
+            // Handle OData V2 Edm.Time objects {ms: 36000000, __edmType: "Edm.Time"}
+            if (typeof oTime === "object" && oTime.ms !== undefined) {
+                var totalSeconds = Math.floor(oTime.ms / 1000);
+                var hours = Math.floor(totalSeconds / 3600);
+                var minutes = Math.floor((totalSeconds % 3600) / 60);
+                var seconds = totalSeconds % 60;
+
+                return [hours, minutes, seconds].map(v => v < 10 ? "0" + v : v).join(":");
+            }
+            return oTime;
+        },
+
+        formatStatusState: function (sStatus) {
+            if (!sStatus) return "None";
+            switch (sStatus) {
+                case "On Time":
+                case "Present": return "Success";
+                case "Late": return "Warning";
+                case "Absent": return "Error";
+                default: return "None";
+            }
+        },
+
+        _updateStatistics: function() {
+            var oTable = this.byId("attendanceTable");
+            var aItems = oTable.getBinding("items").getContexts();
+            var aData = aItems.map(oContext => oContext.getObject());
+
+            var oViewModel = this.getView().getModel("viewMode");
+            oViewModel.setProperty("/Total", aData.length);
+            oViewModel.setProperty("/OnTime", aData.filter(i => i.Status === "On Time" || i.Status === "Present").length);
+            oViewModel.setProperty("/Late", aData.filter(i => i.Status === "Late").length);
+            oViewModel.setProperty("/Absent", aData.filter(i => i.Status === "Absent").length);
+        },
+
+        onRefresh: function () {
+            this.byId("attendanceTable").getBinding("items").refresh();
         },
 
         onSearch: function (oEvent) {
-            var sQuery = oEvent.getParameter("newValue");
+            var sQuery = oEvent.getParameter("query");
             var aFilters = [];
             if (sQuery) {
-                aFilters.push(new Filter("Name", FilterOperator.Contains, sQuery));
+                // Ensure 'EmployeeID' matches the property name in your service metadata
+                aFilters.push(new Filter("EmployeeID", FilterOperator.Contains, sQuery));
             }
             this.byId("attendanceTable").getBinding("items").filter(aFilters);
         },
 
         onGenerateReport: function () {
-            var aData = this.getView().getModel().getProperty("/Attendance");
-            var sReport = "ATTENDANCE REPORT - " + new Date().toLocaleDateString() + "\n\n";
-            sReport += "ID | Name | Status | Work Hours\n";
-            sReport += "-----------------------------------\n";
+            var oTable = this.byId("attendanceTable");
+            var aContexts = oTable.getBinding("items").getContexts();
             
-            aData.forEach(function(item) {
-                sReport += item.ID + " | " + item.Name + " | " + item.Status + " | " + item.WorkHours + " hrs\n";
+            if (aContexts.length === 0) {
+                MessageToast.show("No data available to generate report");
+                return;
+            }
+
+            var sReport = "ATTENDANCE REPORT - " + new Date().toLocaleDateString() + "\n\n";
+            sReport += "Emp ID | Status | Check In\n";
+            sReport += "--------------------------\n";
+            
+            var that = this;
+            aContexts.forEach(function(oContext) {
+                var item = oContext.getObject();
+                sReport += (item.EmployeeID || "N/A") + " | " + 
+                           (item.Status || "N/A") + " | " + 
+                           that.formatTime(item.CheckInTime) + "\n";
             });
 
-            // Logic to trigger a download of the text report
             var element = document.createElement('a');
             element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(sReport));
             element.setAttribute('download', 'Attendance_Report.txt');

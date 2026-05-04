@@ -985,3 +985,65 @@ body {
         height: 36px !important;
     }
 }
+
+.hrJobBadge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+}
+.hrStateSuccess { background-color: #2b7d2b; }
+.hrStateWarning { background-color: #e69a00; }
+.hrStateError   { background-color: #bb0000; }
+.hrStateNone    { background-color: #6a6d70; }
+
+/* Base style for the badge */
+.hrJobBadge {
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 12px; /* Gives the rounded bubble look from your image */
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #ffffff;
+    text-align: center;
+    min-width: 50px;
+}
+
+/* Success State (Green) */
+.hrStateSuccess {
+    background-color: #2b7d2b !important;
+}
+
+/* Warning State (Orange) */
+.hrStateWarning {
+    background-color: #e69a00 !important;
+}
+
+/* Base style */
+.hrJobBadge {
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #ffffff;
+    text-align: center;
+    min-width: 80px; /* Increased to fit "On Leave" */
+}
+
+/* Green for Active / Success */
+.hrStateSuccess {
+    background-color: #2b7d2b !important;
+}
+
+/* Orange for On Leave / Warning */
+.hrStateWarning {
+    background-color: #e69a00 !important;
+}
+
+/* Gray for Employee / General Status */
+.hrStateNone {
+    background-color: #6a6d70 !important;
+}

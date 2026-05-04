@@ -22,12 +22,12 @@
         }
       },
       "hrAttendanceService": {
-          "uri": "/sap/opu/odata/hr/HRService/",
-          "type": "OData",
-          "settings": {
-              "odataVersion": "2.0",
-              "localUri": "localService/metadata.xml"
-          }
+        "uri": "/sap/opu/odata/sap/ZUI_PR_ATTENDANCE/?sap-client=100",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0",
+          "localUri": "localService/metadata_attendance.xml"
+        }
       }
     }
   },
@@ -48,6 +48,10 @@
         "sap.viz": {},
         "sap.ui.layout": {}
       }
+    },
+    "resourceRoots": {
+      "com.hr.portal.custom.lib": "./custom/lib",
+      "com.hr.portal.custom.controls": "./custom/controls"
     },
     "models": {
       "i18n": {
@@ -74,12 +78,12 @@
         }
       },
       "HRModel": {
-          "dataSource": "hrAttendanceService",
-          "settings": {
-              "defaultBindingMode": "TwoWay",
-              "defaultCountMode": "Inline",
-              "refreshAfterChange": true
-          }
+        "dataSource": "hrAttendanceService",
+        "settings": {
+          "defaultBindingMode": "TwoWay",
+          "defaultCountMode": "Inline",
+          "refreshAfterChange": true
+        }
       }
     },
     "routing": {
